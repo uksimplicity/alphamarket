@@ -6,7 +6,7 @@ import MarketplaceFooterBase, {
 } from "@/components/marketplace/MarketplaceFooterBase";
 
 const RouterLinkAdapter: LinkComponent = ({ href, ...rest }) => (
-  <Link to={href} {...rest} />
+  <Link to={href} reloadDocument {...rest} />
 );
 
 export default function MarketplaceFooterRouter() {

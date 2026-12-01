@@ -713,7 +713,7 @@ export default function HomeView({ mode = "default" }: HomeViewProps) {
             </div>
           <div className={styles.companyColumn}>
             <div className={styles.footerTitle}>Company</div>
-            <div>About Us</div>
+            <div><a href="/about">About Us</a></div>
             <div>Careers</div>
             <div>Press</div>
             <div>Blog</div>

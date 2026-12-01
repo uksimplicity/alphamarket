@@ -39,7 +39,7 @@ export default function MarketplaceFooterBase({
         </div>
         <div className={styles.companyColumn}>
           <div className={styles.footerTitle}>Company</div>
-          <div>About Us</div>
+          <div><LinkComponent href="/about">About Us</LinkComponent></div>
           <div>Careers</div>
           <div>Press</div>
           <div>Blog</div>
