@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -7,6 +7,9 @@ import { useAuthUser } from "@/components/auth/useAuthUser";
 import { authGeneration } from "@/components/auth/authStorage";
 import { Button, Card, SectionTitle } from "@/components/dashboard/ui";
 import { ChatClient, type ChatThread } from "./chatClient";
+
+const topics = ["General Enquiry", "Dispute", "Account funding", "Delivery", "Withdrawal", "Refund"];
+const normalizeTopic = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 function AccountSupport() {
   const router = useRouter();
@@ -17,6 +20,7 @@ function AccountSupport() {
   const [categoryError, setCategoryError] = useState(""), [listError, setListError] = useState(""), [actionError, setActionError] = useState("");
   const [offset, setOffset] = useState(0), [total, setTotal] = useState(0), [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true), [starting, setStarting] = useState(false);
+  const selectedCategory = categories.find(item => normalizeTopic(item.name) === normalizeTopic(category));
   const request = useRef<AbortController | null>(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -29,23 +33,27 @@ function AccountSupport() {
   }, [client, offset, revision]);
   useEffect(() => () => request.current?.abort(), []);
   async function start() {
-    if (request.current || !categories.some(item => item.id === category)) return;
+    if (request.current || !selectedCategory) return;
     const controller = new AbortController(); request.current = controller; setStarting(true); setActionError("");
     try {
-      const thread = await client.startSupport(category, controller.signal);
+      const thread = await client.startSupport(selectedCategory.id, controller.signal);
       if (!controller.signal.aborted) router.push(`/dashboard/messages?conversationId=${encodeURIComponent(thread.id)}`);
     } catch (error) { if (!controller.signal.aborted) setActionError(error instanceof Error ? error.message : "Could not open support. Refresh your conversations before trying again."); }
     finally { if (!controller.signal.aborted) { request.current = null; setStarting(false); } }
   }
   return <div className="grid gap-6">
-    <Card><SectionTitle title="Contact support" subtitle="Choose a topic to open a conversation with marketplace support." />
+    <Card><SectionTitle title="Contact support" subtitle="Choose a topic, then contact us on WhatsApp or start a live chat." />
       {loading ? <p role="status" className="mt-4 text-sm">Loading support...</p> : null}
       {categoryError ? <p role="alert" className="mt-4 text-sm text-red-700">{categoryError}</p> : null}
-      {!loading && !categoryError && !categories.length ? <p className="mt-4 text-sm text-slate-500">No support topics are currently available.</p> : null}
-      <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); void start(); }}>
-        <label className="grid gap-2 text-sm text-slate-600">Topic<select className="rounded-lg border border-slate-200 p-3" value={category} onChange={event => setCategory(event.target.value)} disabled={loading || starting || Boolean(categoryError)} required><option value="">Choose a topic</option>{categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-        <Button type="submit" disabled={loading || starting || !categories.some(item => item.id === category)}>{starting ? "Opening..." : "Open support conversation"}</Button>
-      </form>{actionError ? <p role="alert" className="mt-4 text-sm text-red-700">{actionError}</p> : null}
+      <form className="mt-5 grid gap-4" onSubmit={event => { event.preventDefault(); void start(); }}>
+        <label className="grid max-w-sm gap-2 text-sm font-medium text-slate-700">Support topic<select className="rounded-lg border border-slate-200 bg-white p-3" value={category} onChange={event => setCategory(event.target.value)} disabled={starting} required><option value="">Choose a topic</option>{topics.map(topic => <option key={topic} value={topic}>{topic}</option>)}</select></label>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="rounded-xl border border-slate-200 p-4"><h3 className="font-semibold text-slate-900">Live chat</h3><p className="mt-1 mb-4 text-sm text-slate-600">Continue your conversation here in the marketplace.</p><Button type="submit" disabled={loading || starting || !selectedCategory}>{starting ? "Opening..." : "Start live chat"}</Button></div>
+          <div className="rounded-xl border border-slate-200 p-4"><h3 className="font-semibold text-slate-900">WhatsApp</h3><p className="mt-1 mb-4 text-sm text-slate-600">Contact our support team on WhatsApp.</p><a className="inline-flex rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700" href={`https://wa.me/2347045168796?text=${encodeURIComponent(category ? `Hello, I need help with ${category}.` : "Hello, I need help with Alpha Marketplace.")}`} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a></div>
+        </div>
+      </form>
+      {category && !loading && !categoryError && !selectedCategory ? <p role="status" className="mt-4 text-sm text-slate-600">Live chat for this topic is not available yet. Please contact us on WhatsApp.</p> : null}
+      {actionError ? <p role="alert" className="mt-4 text-sm text-red-700">{actionError}</p> : null}
     </Card>
     <Card><SectionTitle title="Your support conversations" action={<Button variant="ghost" disabled={loading || starting} onClick={() => setRevision(value => value + 1)}>Refresh</Button>} />
       {listError ? <p role="alert" className="mt-4 text-sm text-red-700">{listError}</p> : null}

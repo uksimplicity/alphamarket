@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactElement, ReactNode } from "react";
-import styles from "@/app/page.module.css";
+import pageStyles from "@/app/page.module.css";
+import styles from "./marketplaceFooter.module.css";
 
 type LinkComponentProps = {
   href: string;
@@ -11,62 +12,41 @@ type LinkComponentProps = {
 
 export type LinkComponent = (props: LinkComponentProps) => ReactElement;
 
-export default function MarketplaceFooterBase({
-  LinkComponent,
-}: {
-  LinkComponent: LinkComponent;
-}) {
+export default function MarketplaceFooterBase({ LinkComponent }: { LinkComponent: LinkComponent }) {
   return (
-    <footer className={styles.footer}>
-      <div className={styles.footerGrid}>
-        <div className={styles.footerLogo}>
-          <div className={styles.logo}>
-            <div className={styles.logoMark}>A</div>
-            <div className={styles.logoText}>
-              Alpha
-              <span>Marketplace</span>
+    <footer className={`${pageStyles.footer} ${styles.footer}`}>
+      <div className={styles.inner}>
+        <div className={styles.grid}>
+          <div className={styles.brand}>
+            <LinkComponent href="/" className={styles.brandName}>
+              <span className={styles.brandMark}>α</span>
+              <span>Alpha <small>Marketplace</small></span>
+            </LinkComponent>
+            <p>Discover great products and connect with sellers in a marketplace built for secure transactions.</p>
+            <address>HSE OGOMBO TOWN AJAH, OGOMBO TOWN VIA LEKKI PENISULA, Ajah, Lagos State.</address>
+            <a className={styles.phone} href="tel:+2347045168796">0704 516 8796</a>
+            <a className={styles.email} href="mailto:info@thealphamarket.net">info@thealphamarket.net</a>
+          </div>
+          <nav className={styles.column} aria-label="Company">
+            <h2>Company</h2>
+            <LinkComponent href="/about">About us</LinkComponent>
+          </nav>
+          <div className={styles.column}>
+            <h2>Explore</h2>
+            <LinkComponent href="/">Browse marketplace</LinkComponent>
+          </div>
+          <div className={styles.column}>
+            <h2>Shop on the go</h2>
+            <div className={styles.qrBlock}>
+              <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https%3A%2F%2Falphamarket-weld.vercel.app%2F" alt="QR code for the Alpha Marketplace website" loading="lazy" />
+              <p>Scan to visit Alpha Marketplace on your phone.</p>
             </div>
           </div>
-          <p>
-            The world&apos;s most trusted marketplace for high-quality goods,
-            connecting buyers and sellers with secure transactions.
-          </p>
-          <div className={styles.socials}>
-            <span>fb</span>
-            <span>in</span>
-            <span>tw</span>
-          </div>
         </div>
-        <div className={styles.companyColumn}>
-          <div className={styles.footerTitle}>Company</div>
-          <div><LinkComponent href="/about">About Us</LinkComponent></div>
-          <div>Careers</div>
-          <div>Press</div>
-          <div>Blog</div>
+        <div className={styles.bottom}>
+          <span>© {new Date().getFullYear()} Alpha Marketplace. All rights reserved.</span>
+          <span>Connecting buyers and sellers.</span>
         </div>
-        <div>
-          <div className={styles.footerTitle}>Help & Support</div>
-          <div>Shipping Info</div>
-          <div>Returns</div>
-          <div>Order Status</div>
-          <div>Payment Methods</div>
-        </div>
-        <div>
-          <div className={styles.footerTitle}>Get the App</div>
-          <div className={styles.qrBlock}>
-            <img
-              className={styles.qrCode}
-              src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https%3A%2F%2Falphamarket-weld.vercel.app%2F"
-              alt="QR code for Alpha Market Place"
-              loading="lazy"
-            />
-            <span>Scan to download</span>
-          </div>
-        </div>
-      </div>
-      <div className={styles.footerDivider} />
-      <div className={styles.footerCopyright}>
-        Alpha Market Place Â© 2026. All rights reserved.
       </div>
     </footer>
   );
