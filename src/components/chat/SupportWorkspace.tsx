@@ -10,7 +10,7 @@ import { loadTawk } from "./tawk";
 
 const topics = ["General Enquiry", "Dispute", "Account funding", "Delivery", "Withdrawal", "Refund"];
 
-function AccountSupport() {
+function AccountSupport({ messagesPath }: { messagesPath: string }) {
   const [client] = useState(() => new ChatClient());
   const [threads, setThreads] = useState<ChatThread[]>([]);
   const [category, setCategory] = useState("");
@@ -52,13 +52,13 @@ function AccountSupport() {
     <Card><SectionTitle title="Previous support conversations" action={<Button variant="ghost" disabled={loading || starting} onClick={() => setRevision(value => value + 1)}>Refresh</Button>} />
       {listError ? <p role="alert" className="mt-4 text-sm text-red-700">{listError}</p> : null}
       {!loading && !listError && !threads.length ? <p className="mt-4 text-sm text-slate-500">No support conversations on this page.</p> : null}
-      <div className="mt-4 grid gap-3">{threads.map(thread => <Link className="flex flex-wrap justify-between gap-3 rounded-xl border border-slate-200 p-4 text-sm" key={thread.id} href={`/dashboard/messages?conversationId=${encodeURIComponent(thread.id)}`}><span><strong>{thread.peer.name || "Marketplace support"}</strong><span className="mt-1 block text-slate-500">{thread.last_message || "Open conversation"}</span></span><span>{thread.status}{thread.unread ? ` · ${thread.unread} unread` : ""}</span></Link>)}</div>
+      <div className="mt-4 grid gap-3">{threads.map(thread => <Link className="flex flex-wrap justify-between gap-3 rounded-xl border border-slate-200 p-4 text-sm" key={thread.id} href={`${messagesPath}?conversationId=${encodeURIComponent(thread.id)}`}><span><strong>{thread.peer.name || "Marketplace support"}</strong><span className="mt-1 block text-slate-500">{thread.last_message || "Open conversation"}</span></span><span>{thread.status}{thread.unread ? ` · ${thread.unread} unread` : ""}</span></Link>)}</div>
       <nav aria-label="Support conversation pages" className="mt-4 flex items-center justify-between text-sm text-slate-500"><Button variant="ghost" disabled={!offset || loading || starting} onClick={() => setOffset(value => Math.max(0, value - 20))}>Previous</Button><span>Page {offset / 20 + 1}</span><Button variant="ghost" disabled={loading || starting || Boolean(listError) || offset + 20 >= total} onClick={() => setOffset(value => value + 20)}>Next</Button></nav>
     </Card>
   </div>;
 }
-export default function SupportWorkspace() {
+export default function SupportWorkspace({ messagesPath = "/dashboard/messages" }: { messagesPath?: string }) {
   const user = useAuthUser();
-  return user?.id ? <AccountSupport key={`${user.id}:${authGeneration()}`} /> : <p>Please sign in to contact support.</p>;
+  return user?.id ? <AccountSupport key={`${user.id}:${authGeneration()}`} messagesPath={messagesPath} /> : <p>Please sign in to contact support.</p>;
 }
 

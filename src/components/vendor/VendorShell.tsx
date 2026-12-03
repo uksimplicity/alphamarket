@@ -54,7 +54,7 @@ export default function VendorShell() {
   const account = useRef<HTMLDetailsElement>(null);
   const active = (href: string) => `${location.pathname.replace(/\/$/, "")}${location.hash}` === href;
   const productRoute = location.pathname.startsWith("/vendor/products");
-  const title = [...mainLinks, ...catalog, { label: "Add product", href: "/vendor/products/create" }, { label: "Store settings", href: "/vendor/store" }, { label: "Your account", href: "/vendor/profile" }]
+  const title = [...mainLinks, ...catalog, { label: "Support", href: "/vendor/support" }, { label: "Add product", href: "/vendor/products/create" }, { label: "Store settings", href: "/vendor/store" }, { label: "Your account", href: "/vendor/profile" }]
     .find(item => active(item.href))?.label ?? (location.pathname.includes("orders/") ? "Order details" : productRoute ? "Products" : "Seller workspace");
 
   useEffect(() => {
@@ -121,7 +121,7 @@ export default function VendorShell() {
         {navItem({ label: "Your account", href: "/vendor/profile", icon: "accounts" })}
       </nav>
       <div className={styles.sidebarBottom}>
-        <div className={styles.supportCard}><span className={styles.supportIcon}>?</span><strong>A little help goes a long way.</strong><p>Get support for your store and orders.</p><a href="mailto:support@archintell.com">Contact seller support <Icon name="external" size={13} /></a></div>
+        <div className={styles.supportCard}><span className={styles.supportIcon}>?</span><strong>A little help goes a long way.</strong><p>Get support for your store and orders.</p><Link to="/vendor/support">Contact seller support <Icon name="external" size={13} /></Link></div>
         <NextLink className={styles.marketplaceLink} href="/"><Icon name="external" size={17} /><span>Visit marketplace</span></NextLink>
       </div>
     </>;
