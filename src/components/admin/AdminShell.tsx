@@ -61,6 +61,7 @@ const navigation: NavigationGroup[] = [
   { label: "Settings", icon: "settings", items: [
     { href: "/admin/settings", label: "Admin accounts & access" },
     { href: "/admin/platform-settings", label: "Platform settings" },
+    { href: "/admin/ride-fares", label: "Ride fares" },
   ] },
 ];
 const overview = { href: "/admin/dashboard", label: "Overview" };
