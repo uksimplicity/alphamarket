@@ -19,6 +19,20 @@ afterEach(() => { Object.assign(global, original); if (originalBase === undefine
 const request = (method = 'GET') => new Request('https://shop.example/api/riders/rider-1', { method, headers: { Authorization: 'Bearer admin-token' } });
 const context = { params: Promise.resolve({ id: 'rider-1' }) };
 
+test('ride driver review proxy uses the supplied admin endpoints without retrying approval', async () => {
+  const route = load('src/app/api/admin/ride/drivers/[[...parts]]/route.ts');
+  const list = await route.GET(new Request('https://shop.example/api/admin/ride/drivers?status=pending_review', { headers: { Authorization: 'Bearer admin-token' } }), { params: Promise.resolve({}) });
+  assert.equal(list.status, 200);
+  assert.equal(calls[0].url, 'https://backend.example/api/v1/admin/ride/drivers?status=pending_review');
+  calls = [];
+  global.fetch = async (url, init) => { calls.push({ url, init }); return Response.json({ error: 'Missing documents' }, { status: 400 }); };
+  const response = await route.POST(request('POST'), { params: Promise.resolve({ parts: ['driver-1', 'approve'] }) });
+  assert.equal(response.status, 400);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'https://backend.example/api/v1/admin/ride/drivers/driver-1/approve');
+  assert.equal(calls[0].init.body, '{}');
+});
+
 test('rider details proxy preserves real 404/500 errors and uses the documented lookup once', async () => {
   const route = load('src/app/api/marketplace/grpc/riders/[id]/route.ts');
   for (const status of [200, 401, 403, 404, 500]) {
@@ -163,6 +177,7 @@ function pageHarness(refreshState, uncertain = false) {
     if (name.endsWith('useAuthUser')) return { useAuthUser: () => ({ id: 'admin' }) };
     if (name.endsWith('localAccountData')) return { accountStamp: () => 'admin', checkAccount() {} };
     if (name.endsWith('RiderVerificationCard')) return { default: 'rider-card' };
+    if (name.endsWith('DriverVerificationQueue')) return { default: 'driver-queue' };
     if (name.endsWith('riderClient')) return { RiderVerificationError: client.RiderVerificationError, verifyRiderRequest: async () => { writes++; if (uncertain) throw new client.RiderVerificationError('Refresh to confirm.', true); } };
     if (name.endsWith('/ui')) return { Button: 'button', Card: 'card', SectionTitle: 'title', ErrorState: 'error', Skeleton: 'skeleton' };
     if (name.startsWith('@/')) return load('src/' + name.slice(2) + '.ts');

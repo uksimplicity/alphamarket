@@ -39,7 +39,8 @@ const navigation: NavigationGroup[] = [
   { label: "Accounts", icon: "accounts", items: [
     { href: "/admin/users", label: "All users" },
     { href: "/admin/vendors", label: "Sellers" },
-    { href: "/admin/notifications", label: "Riders & notifications" },
+    { href: "/admin/notifications", label: "Delivery riders" },
+    { href: "/admin/drivers", label: "Ride-hailing drivers" },
   ] },
   { label: "Reports", icon: "chart", items: [
     { href: "/admin/dashboard#revenue-trends", label: "Revenue trends" },
@@ -216,7 +217,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
             <button type="submit" aria-label="Search"><AdminIcon name="chevron" size={14} /></button><kbd>Ctrl K</kbd>
             {searchError && <div id="admin-search-error" role="status" className={styles.searchError}>{searchError}</div>}
           </form>
-          <Link href="/admin/notifications" className={`${styles.iconButton} ${styles.notificationButton}`} aria-label="Riders and notifications"><AdminIcon name="bell" size={19} /></Link>
+          <Link href="/admin/notifications" className={`${styles.iconButton} ${styles.notificationButton}`} aria-label="Delivery rider notifications"><AdminIcon name="bell" size={19} /></Link>
           <details ref={accountMenu} className={styles.account}>
             <summary aria-label={`Account menu for ${name}`}><span className={styles.avatar}>{initials}</span><span className={styles.accountText}><strong>{name}</strong><span>{role}</span></span><AdminIcon name="chevron" size={13} className={styles.accountChevron} /></summary>
             <div className={styles.accountDropdown}><div><strong>{name}</strong><span>{role}</span></div><Link href={getProfilePath(authUser)} onClick={() => { if (accountMenu.current) accountMenu.current.open = false; }}>Your profile</Link><Link href="/admin/settings" onClick={() => { if (accountMenu.current) accountMenu.current.open = false; }}>Account settings</Link><button type="button" onClick={() => { if (accountMenu.current) accountMenu.current.open = false; setShowLogout(true); }}>Sign out</button></div>

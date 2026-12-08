@@ -85,7 +85,7 @@ export default function AdminNotificationsPage() {
   return <div className="grid gap-6">
     {actionMessage && <div role={actionFailed ? "alert" : "status"} className={`rounded-xl border px-4 py-3 text-sm ${actionFailed ? "border-rose-200 bg-rose-50 text-rose-700" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>{actionMessage}</div>}
     <Card>
-      <SectionTitle title="Rider Verification Queue" subtitle="Review rider details and documents before approving verification."
+      <SectionTitle title="Delivery Rider Verification Queue" subtitle="Review delivery rider details and documents before approving verification."
         action={<div className="flex flex-wrap gap-2"><Button variant="ghost" disabled={riders.isFetching || !!pendingRiderId} onClick={() => void riders.refetch()}>Refresh queue</Button><Button disabled={!riders.data?.length} onClick={() => setReviewKey(riders.data?.[0]?.id || "row-0")}>Review Riders</Button></div>} />
       <div className="mt-5 space-y-4 text-sm">
         {riders.isLoading ? <Skeleton className="h-40" /> : riders.error ? <ErrorState message={riders.error instanceof Error ? riders.error.message : "Failed to load riders."} onRetry={riders.refetch} /> : riders.data?.length ? riders.data.map((rider, index) => {
@@ -96,13 +96,13 @@ export default function AdminNotificationsPage() {
         }) : <p className="rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-slate-500">No riders are awaiting verification.</p>}
       </div>
     </Card>
-    <Card>
+    <div id="expired-uploads"><Card>
       <SectionTitle title="Expired Uploads" subtitle="Uploads that exceeded their retention window." />
       <div className="mt-4 space-y-3 text-sm">
         {uploads.isLoading ? <Skeleton className="h-20" /> : uploads.error ? <ErrorState message={uploads.error instanceof Error ? uploads.error.message : "Failed to load expired uploads."} onRetry={uploads.refetch} /> : uploads.data?.length ? uploads.data.map(upload => <div key={upload.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4">
           <div className="break-all font-semibold text-slate-800">{upload.title}</div><div className="text-xs text-slate-500">{upload.date}</div>
         </div>) : <p className="text-slate-500">No expired uploads.</p>}
       </div>
-    </Card>
+    </Card></div>
   </div>;
 }

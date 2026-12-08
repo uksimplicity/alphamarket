@@ -66,7 +66,7 @@ function labelFor(key: string): string {
 export function parseRider(value: unknown): RiderRecord {
   let root = record(value);
   for (let depth = 0; depth < 5 && root.data && typeof root.data === "object" && !Array.isArray(root.data); depth++) root = record(root.data);
-  const rider = record(root.rider);
+  const rider = record(root.rider ?? root.driver);
   const profile = record(root.profile ?? rider.profile ?? root.rider_profile ?? root.riderProfile);
   const user = record(root.user ?? rider.user ?? profile.user);
   const contact = [user, record(user.profile), profile, rider, root];
@@ -90,7 +90,7 @@ export function parseRider(value: unknown): RiderRecord {
     if (Array.isArray(uploaded)) uploaded.forEach((entry, index) => addDocument(`Document ${index + 1}`, entry));
     else Object.entries(record(uploaded)).forEach(([key, entry]) => addDocument(key, entry));
   }
-  const id = read([rider, root, profile], ["rider_id", "riderId", "id", "uuid"]);
+  const id = read([rider, root, profile], ["rider_id", "riderId", "driver_id", "driverId", "id", "uuid"]);
   return {
     id,
     userId: read([root, rider, profile], ["user_id", "userId"]) || read([user], ["id", "uuid"]),
