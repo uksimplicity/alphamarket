@@ -19,6 +19,18 @@ afterEach(() => { Object.assign(global, original); if (originalBase === undefine
 const request = (method = 'GET') => new Request('https://shop.example/api/riders/rider-1', { method, headers: { Authorization: 'Bearer admin-token' } });
 const context = { params: Promise.resolve({ id: 'rider-1' }) };
 
+test('driver checklist identifies the three documents and reports absent links honestly', () => {
+  const { driverDocumentChecklist } = load('src/components/admin/driverDocuments.ts');
+  const checklist = driverDocumentChecklist([
+    { label: 'national_id', url: 'https://example.test/id' },
+    { label: 'drivers_license', url: 'https://example.test/licence' },
+    { label: 'insurance', url: 'https://example.test/insurance' },
+  ]);
+  assert.equal(checklist[0].document.url, 'https://example.test/id');
+  assert.equal(checklist[1].document.url, 'https://example.test/licence');
+  assert.equal(checklist[2].document, undefined);
+});
+
 test('ride driver review proxy uses the supplied admin endpoints without retrying approval', async () => {
   const route = load('src/app/api/admin/ride/drivers/[[...parts]]/route.ts');
   const list = await route.GET(new Request('https://shop.example/api/admin/ride/drivers?status=pending_review', { headers: { Authorization: 'Bearer admin-token' } }), { params: Promise.resolve({}) });
@@ -31,6 +43,21 @@ test('ride driver review proxy uses the supplied admin endpoints without retryin
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, 'https://backend.example/api/v1/admin/ride/drivers/driver-1/approve');
   assert.equal(calls[0].init.body, '{}');
+});
+
+test('driver rejection forwards a required reason once', async () => {
+  const route = load('src/app/api/admin/ride/drivers/[[...parts]]/route.ts');
+  const ctx = { params: Promise.resolve({ parts: ['driver-1', 'reject'] }) };
+  const makeRequest = reason => new Request('https://shop.example/api/admin/ride/drivers/driver-1/reject', {
+    method: 'POST', headers: { Authorization: 'Bearer admin-token', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reason }),
+  });
+  assert.equal((await route.POST(makeRequest('   '), ctx)).status, 400);
+  assert.equal(calls.length, 0);
+  assert.equal((await route.POST(makeRequest(' Please replace your ID photo. '), ctx)).status, 200);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'https://backend.example/api/v1/admin/ride/drivers/driver-1/reject');
+  assert.deepEqual(JSON.parse(calls[0].init.body), { reason: 'Please replace your ID photo.' });
 });
 
 test('rider details proxy preserves real 404/500 errors and uses the documented lookup once', async () => {
